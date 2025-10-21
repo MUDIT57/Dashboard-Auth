@@ -3,8 +3,18 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { deleteComment, updateComment, addComment } from "./actions";
 import { Comment, Filter } from "../../types/dashboard";
-import { Trash2, Pencil, ChevronLeft, ChevronRight, Plus, ChevronDown, ChevronUp, ChevronsUpDown } from "lucide-react";
+import {
+  Trash2,
+  Pencil,
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  ChevronDown,
+  ChevronUp,
+  ChevronsUpDown,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
+import useDebounce from "@/hooks/useDebounce";
 
 export default function CommentItem({ comments }: { comments: Comment[] }) {
   const router = useRouter();
@@ -19,6 +29,7 @@ export default function CommentItem({ comments }: { comments: Comment[] }) {
       page: 1,
     };
   });
+  const debouncedSearchText = useDebounce(filters.searchText, 2000);
 
   const filteredList = useMemo(() => {
     let temp: Comment[] = [...comments];
@@ -50,7 +61,7 @@ export default function CommentItem({ comments }: { comments: Comment[] }) {
       if (aVal > bVal) return filters.sortDir === "asc" ? 1 : -1;
       return 0;
     });
-  }, [comments, filters.sortCol, filters.sortDir, filters.searchText]);
+  }, [comments, filters.sortCol, filters.sortDir,debouncedSearchText]);
 
   const handleSort = (sortType: typeof filters.sortCol) => {
     if (sortType === filters.sortCol) {
@@ -89,20 +100,19 @@ export default function CommentItem({ comments }: { comments: Comment[] }) {
     );
   }, [filters.page, filteredList, filters.pageSize]);
 
-  const showIcon=(button:string)=>{
-    if(button===filters.sortCol){
-      if(filters.sortDir==="asc")
-        return <ChevronDown size={16}/>
-      else if(filters.sortDir==="dsc")
-        return <ChevronUp size={16}/>
+  const showIcon = (button: string) => {
+    if (button === filters.sortCol) {
+      if (filters.sortDir === "asc") return <ChevronDown size={16} />;
+      else if (filters.sortDir === "dsc") return <ChevronUp size={16} />;
     }
-    return <ChevronsUpDown size={16} className="text-gray-400"/>
-  }
+    return <ChevronsUpDown size={16} className="text-gray-400" />;
+  };
 
   return (
     <div className="flex flex-col items-center w-full my-5">
       <button onClick={() => router.push("/demo")}>Click Me</button>
       <div className="flex flex-col items-center w-[60%] border border-blue-300 p-6 rounded-xl gap-6">
+        {/* -----------------------------------Header------------------------------------------------ */}
         <div className="flex justify-between w-full items-center">
           <div className="flex flex-col">
             <span className="font-semibold text-3xl text-gray-700">
@@ -118,6 +128,7 @@ export default function CommentItem({ comments }: { comments: Comment[] }) {
             <span>Add Comment</span>
           </button>
         </div>
+        {/* -------------------------Filter-Options---------------------------------------------- */}
         <div className="flex justify-between w-full">
           <div className="flex gap-2">
             <button
@@ -155,6 +166,7 @@ export default function CommentItem({ comments }: { comments: Comment[] }) {
             value={filters.searchText}
           />
         </div>
+        {/* --------------------------------------Table------------------------------------------------- */}
         <table className="w-full table-fixed mb-3 border-spacing-y-2 border-separate">
           <thead>
             <tr>
@@ -164,7 +176,7 @@ export default function CommentItem({ comments }: { comments: Comment[] }) {
             </tr>
           </thead>
           <tbody>
-            {paginatedList.map((comment) => (
+            {filteredList.map((comment) => (
               <tr key={comment.id}>
                 <td className="w-1/10 text-center">
                   <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-gray-200 text-blue-500 font-semibold">
@@ -206,7 +218,8 @@ export default function CommentItem({ comments }: { comments: Comment[] }) {
             ))}
           </tbody>
         </table>
-        <div className="flex items-center justify-between px-8 w-full">
+        {/* -------------------------------------Pagination--------------------------------------- */}
+        {/* <div className="flex items-center justify-between px-8 w-full">
           <div className="text-sm text-gray-600">
             Showing{" "}
             <span className="font-semibold">
@@ -242,7 +255,7 @@ export default function CommentItem({ comments }: { comments: Comment[] }) {
               <ChevronRight size={22} className="text-gray-600" />
             </button>
           </div>
-        </div>
+        </div> */}
       </div>
     </div>
   );
